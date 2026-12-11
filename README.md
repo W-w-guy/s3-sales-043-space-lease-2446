@@ -23,6 +23,12 @@ report/                Windows 与 Ubuntu 两侧的运行日志（不进 SHA256S
 
 ## 一键复核
 
+需要 PostgreSQL 16（含 `btree_gist` 扩展，随 contrib 一起发布）。若本机已有 PostgreSQL，
+**不必**跑 `tools/pgdev.py`，直接把 `RENT_DB_URL` 指向它即可。
+`tools/pgdev.py` 只是给没有现成实例的机器准备的，它按这个顺序找 `initdb`：
+环境变量 `PG_BIN` → PATH → 常见安装位置（Windows 的 `pgserver` 内嵌包 / Linux 的 `/usr/lib/postgresql/*/bin`）。
+找不到会直接打印三种解法，不会静默失败。
+
 ```bash
 python tools/pgdev.py start
 export RENT_DB_URL=postgresql://postgres@127.0.0.1:55495/postgres   # Windows 用 set

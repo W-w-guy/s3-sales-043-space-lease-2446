@@ -1,0 +1,2 @@
+SKIP tools/pii_scan.py（含扫描器自身正则或纯哈希清单）
+PII scanned=20 skipped=5 hits=0
