@@ -72,3 +72,28 @@ MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
 Windows：SUMMARY 12/12 PASS / 11 passed in 18.07s / MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
 Ubuntu 24.04：11 passed in 11.37s，alembic check 输出 No new upgrade operations detected，SEED units=30 workstations=210 floors=2（见 report/ubuntu_verify.log）。
 
+## 双平台复核
+
+| 项 | Windows（PostgreSQL 16.2 / Python 3.11） | Ubuntu 24.04（PostgreSQL 16.15 / Python 3.12.3） |
+| --- | --- | --- |
+| `sha256sum -c SHA256SUMS` | 22/22 OK（全新解压目录） | 22/22 OK（全新 `git clone`） |
+| `tools/verify.py` | SUMMARY 12/12 PASS | SUMMARY 12/12 PASS |
+| `pytest` | 11 passed in 19.90s | 11 passed in 12.21s |
+| `tools/mutate.py` | CAUGHT 7 / MISSED 0 / INVALID 0 | CAUGHT 7 / MISSED 0 / INVALID 0 |
+| `tools/pii_scan.py` | scanned=20 skipped=5 hits=0 | scanned=20 skipped=7 hits=0 |
+
+两侧日志：`report/verify_win.log`、`report/pytest_win.log`、`report/mutate_win.log`、`report/pii_win.log`、`report/ubuntu_verify.log`。
+
+`scanned` 在两侧是同一个数（20）、`skipped` 不同（5 vs 7），原因是跳过的是缓存目录与本地 PG 数据目录，两侧文件数不同属正常；
+判据是 `hits=0`，`scanned` 不作契约。
+
+Ubuntu 日志由 commit `36f4210` 的全新 clone 产出。它之后的提交只新增本日志文件，交付代码未变，
+可用 `git diff 36f4210..HEAD --stat` 核对只有 `report/ubuntu_verify.log` 一个文件。
+
+### Ubuntu 侧暴露并已修复的一处真实缺陷
+
+Debian/Ubuntu 的 PostgreSQL 编译时把默认 `unix_socket_directories` 设为 `/var/run/postgresql`，
+普通用户写不进去，`tools/pgdev.py` 第一版在 Ubuntu 启动时直接
+`FATAL: could not create lock file "/var/run/postgresql/.PGSQL.55495.lock": Permission denied`。
+Windows 没有 unix socket 这个概念，所以同一份代码在 Windows 全绿、在 Ubuntu 起不来。
+修法是仅在非 Windows 上传 `-k <仓库内 _pgsock>`（该目录已在 `.gitignore` 里）。修后两侧均 `PG started`。
