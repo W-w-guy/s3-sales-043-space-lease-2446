@@ -1,0 +1,43 @@
+=== Ubuntu verification log ===
+OS: Ubuntu 24.04.5 LTS
+Python: Python 3.12.3
+PostgreSQL: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+btree_gist: /usr/share/postgresql/16/extension/btree_gist.control
+
+--- 1) pytest (11 cases, 4 ACs) ---
+============================= test session starts ==============================
+collecting ... collected 11 items
+
+tests/test_ac12_overlap.py::test_overlap_active_rejected PASSED          [  9%]
+tests/test_ac12_overlap.py::test_overlap_after_terminate_allowed PASSED  [ 18%]
+tests/test_ac12_overlap.py::test_non_overlapping_active_allowed PASSED   [ 27%]
+tests/test_ac12_overlap.py::test_same_day_boundary_overlaps PASSED       [ 36%]
+tests/test_ac12_overlap.py::test_different_workstation_not_blocked PASSED [ 45%]
+tests/test_ac3_seed.py::test_seed_gives_at_least_200_workstations PASSED [ 54%]
+tests/test_ac3_seed.py::test_seed_idempotent_guard PASSED                [ 63%]
+tests/test_ac4_migration.py::test_roundtrip_upgrade_downgrade_upgrade PASSED [ 72%]
+tests/test_ac4_migration.py::test_alembic_version_at_head PASSED         [ 81%]
+tests/test_ac4_migration.py::test_alembic_check_no_drift PASSED          [ 90%]
+tests/test_ac4_migration.py::test_exclude_constraint_exists PASSED       [100%]
+
+============================= 11 passed in 11.37s ==============================
+
+--- 2) alembic check on freshly created db ---
+No new upgrade operations detected.
+
+--- 3) EXCLUDE constraint read from pg_constraint ---
+ex_lw_no_overlap :: EXCLUDE USING gist (workstation_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&) WHERE (((status)::text = 'active'::text))
+
+--- 4) seed on empty db ---
+SEED units=30 workstations=210 floors=2
+
+--- 5) mutate (7 mutations) ---
+[CAUGHT] M1 EXCLUDE 失去 active 过滤（终止后仍被拦） -> 测试正确地变红了（2 条失败）
+[CAUGHT] M2 重叠判断从相交改成严格包含 -> 测试正确地变红了（23 条失败）
+[CAUGHT] M3 不建 btree_gist（EXCLUDE 应失败） -> 测试正确地变红了（23 条失败）
+[CAUGHT] M4 每单元工位从 7 改成 6（总数不足 200） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M5 状态同步触发器失效（终止后工位行仍 active） -> 测试正确地变红了（23 条失败）
+[CAUGHT] M6 downgrade 不删 holds 表（往返应失败） -> 测试正确地变红了（3 条失败）
+[CAUGHT] M7 单元唯一键少了 unit_no（同层能插重号） -> 测试正确地变红了（3 条失败）
+
+MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）

@@ -1,0 +1,5 @@
+# 本地运行产物与私有件，不进仓库（交付 zip 里也不含）
+_*
+__pycache__/
+.pytest_cache/
+*.pyc

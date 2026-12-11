@@ -1,0 +1,9 @@
+[CAUGHT] M1 EXCLUDE 失去 active 过滤（终止后仍被拦） -> 测试正确地变红了（2 条失败）
+[CAUGHT] M2 重叠判断从相交改成严格包含 -> 测试正确地变红了（23 条失败）
+[CAUGHT] M3 不建 btree_gist（EXCLUDE 应失败） -> 测试正确地变红了（23 条失败）
+[CAUGHT] M4 每单元工位从 7 改成 6（总数不足 200） -> 测试正确地变红了（1 条失败）
+[CAUGHT] M5 状态同步触发器失效（终止后工位行仍 active） -> 测试正确地变红了（23 条失败）
+[CAUGHT] M6 downgrade 不删 holds 表（往返应失败） -> 测试正确地变红了（3 条失败）
+[CAUGHT] M7 单元唯一键少了 unit_no（同层能插重号） -> 测试正确地变红了（3 条失败）
+
+MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）

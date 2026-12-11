@@ -1,0 +1,14 @@
+[PASS] [环境] V01 连的是真 PostgreSQL 且版本 >= 16 PG 16.2
+[PASS] [环境] V02 btree_gist 扩展已启用（EXCLUDE 的前提） extname=btree_gist
+[PASS] [环境] V03 工单点名的 5 张业务表全部由迁移建出 sales_% 表数=5（须 5）
+[PASS] [AC1] V04 EXCLUDE 约束按 workstation_id 相等 + daterange 重叠 + 仅 active 生效 约束定义=EXCLUDE USING gist (workstation_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&) WHERE (((status)::text = 'active'::text))
+[PASS] [AC2] V05 租约状态变更会同步到工位行（触发器存在，否则 terminated 仍被拦） trg_lease_status_sync 数=1（须 1）
+[PASS] [AC3] V06 样例数据脚本执行成功 seed.py rc=0
+[PASS] [AC3] V07 工位数不少于 200（工单硬指标） sales_workstations 实测=210（阈值 >=200）
+[PASS] [AC3] V08 空间单元恰 30 个、楼层组合恰 2 个（工单点名 2 楼层 30 单元） 单元=30（须 30）楼层组合=2（须 2）
+[PASS] [AC3] V09 单元声明的 workstation_count 之和与实际工位数一致（反证：不是只灌够数就对不上） sum(workstation_count)=210 实际行数=210 max/单元=7
+[PASS] [AC4] V10 downgrade 到 base 成功且 5 张业务表全被删除 downgrade rc=0 残留 sales_* 表=0（须 0）
+[PASS] [AC4] V11 再 upgrade head 成功，5 张表重建、版本号回到 head upgrade rc=0 表数=5 alembic_version=0001_space_units
+[PASS] [AC4] V12 alembic check 无漂移（模型与迁移一致） check rc=0 输出=INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+
+SUMMARY 12/12 PASS
