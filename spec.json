@@ -1,0 +1,8 @@
+{
+ "pid": 2446,
+ "name": "S3-SALES-043",
+ "sums_skip_prefix": [
+  "report/"
+ ],
+ "note": "report/ 下的日志进 zip 供人看，但不进 SHA256SUMS：每次复核都会覆写。"
+}

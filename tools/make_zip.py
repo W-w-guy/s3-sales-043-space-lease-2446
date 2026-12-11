@@ -13,23 +13,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIST = os.path.join(ROOT, "dist")
 ZIPNAME = "rent2446_s3-sales-043.zip"
-SKIP_DIRS = {"__pycache__", ".pytest_cache", "_pgdata2446", ".git", "dist"}
-SKIP_EXT = {".zip", ".bak", ".pyc", ".pyo"}
-KEEP_NAMES = {"__init__.py", "__main__.py"}
-SUMS_SKIP_DIRS = {"report"}
-SUMS_NAME = "SHA256SUMS"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import packcfg as P                      # noqa: E402
+SKIP_DIRS = P.SKIP_DIRS                  # 排除清单唯一定义处，见 packcfg.py
+SKIP_EXT = P.SKIP_EXT
+KEEP_NAMES = P.KEEP_NAMES
+SUMS_SKIP_DIRS = P.SUMS_SKIP_DIRS
+SUMS_NAME = P.SUMS_NAME
 
 
 def walk():
     out = []
     for root, dirs, files in os.walk(ROOT):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("_"))
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith(P.TMP_PREFIX))
         for f in sorted(files):
             rel = os.path.relpath(os.path.join(root, f), ROOT).replace(os.sep, "/")
             if f in KEEP_NAMES:
                 out.append(rel)
                 continue
-            if f.startswith("_"):
+            if f.startswith(P.TMP_PREFIX):
                 continue
             if os.path.splitext(f)[1].lower() in SKIP_EXT:
                 continue

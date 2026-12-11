@@ -7,8 +7,11 @@ import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SKIP_DIRS = {"__pycache__", ".pytest_cache", "_pgdata2446", "report", ".git"}
-SKIP_FILES = {"SHA256SUMS", "pii_scan.py"}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import packcfg as P                      # noqa: E402
+SKIP_DIRS = P.SKIP_DIRS + ("report",)    # 排除清单唯一定义处，见 packcfg.py；扫描另排除运行日志
+SKIP_FILES = set(P.SCAN_SKIP_FILES)
+EXT = set(P.SCAN_EXT)
 
 PATTERNS = [
     ("mobile", re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")),
@@ -16,7 +19,6 @@ PATTERNS = [
     ("email", re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
     ("client_name", re.compile(r"bobo|clawhunt|ClawHunt|BOBO", re.I)),
 ]
-EXT = {".py", ".md", ".txt", ".ini", ".mako", ".csv", ".json", ".log", ".html", ".yml"}
 
 
 def main():
