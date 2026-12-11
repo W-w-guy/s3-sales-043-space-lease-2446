@@ -2,9 +2,8 @@
 OS: Ubuntu 24.04.5 LTS
 Python: Python 3.12.3
 PostgreSQL: PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
-btree_gist: /usr/share/postgresql/16/extension/btree_gist.control
-Commit: 36f421010b0b57733b8146740efd81405b1fa192
-sha256sum -c: OK 22 / FAIL 0
+Commit: 51e115f525645478bb3498a87979a84497b46763
+sha256sum -c: OK 24 / FAIL 0
 
 --- 1) tools/verify.py ---
 [PASS] [环境] V01 连的是真 PostgreSQL 且版本 >= 16 PG 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -38,7 +37,7 @@ tests/test_ac4_migration.py::test_alembic_version_at_head PASSED         [ 81%]
 tests/test_ac4_migration.py::test_alembic_check_no_drift PASSED          [ 90%]
 tests/test_ac4_migration.py::test_exclude_constraint_exists PASSED       [100%]
 
-============================= 11 passed in 12.05s ==============================
+============================= 11 passed in 11.47s ==============================
 
 --- 3) mutate ---
 [CAUGHT] M1 EXCLUDE 失去 active 过滤（终止后仍被拦） -> 测试正确地变红了（2 条失败）
@@ -52,5 +51,6 @@ tests/test_ac4_migration.py::test_exclude_constraint_exists PASSED       [100%]
 MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
 
 --- 4) pii_scan ---
+SKIP tools/packcfg.py（含扫描器自身正则或纯哈希清单）
 SKIP tools/pii_scan.py（含扫描器自身正则或纯哈希清单）
-PII scanned=20 skipped=7 hits=0
+PII scanned=21 skipped=5 hits=0

@@ -15,7 +15,7 @@ AC1 原文：同一工位插入两条时间重叠的 active 租约被数据库�
 tests/test_ac12_overlap.py::test_overlap_active_rejected PASSED          [  9%]
 tests/test_ac12_overlap.py::test_non_overlapping_active_allowed PASSED   [ 27%]
 tests/test_ac12_overlap.py::test_different_workstation_not_blocked PASSED [ 45%]
-============================= 11 passed in 18.07s =============================
+============================= 11 passed in 19.90s =============================
 [PASS] [AC1] V04 EXCLUDE 约束按 workstation_id 相等 + daterange 重叠 + 仅 active 生效 约束定义=EXCLUDE USING gist (workstation_id WITH =, daterange(start_date, end_date, '[]'::text) WITH &&) WHERE (((status)::text = 'active'::text))
 
 AC2 原文：两条租约一条 terminated、一条 active 且时间重叠时允许插入（测试用例）
@@ -24,7 +24,7 @@ AC2 原文：两条租约一条 terminated、一条 active 且时间重叠时允
 实际输出原文：
 tests/test_ac12_overlap.py::test_overlap_after_terminate_allowed PASSED  [ 18%]
 tests/test_ac12_overlap.py::test_same_day_boundary_overlaps PASSED       [ 36%]
-============================= 11 passed in 18.07s =============================
+============================= 11 passed in 19.90s =============================
 [PASS] [AC2] V05 租约状态变更会同步到工位行（触发器存在，否则 terminated 仍被拦） trg_lease_status_sync 数=1（须 1）
 
 AC3 原文：样例数据脚本执行后工位数不少于 200（测试断言）
@@ -33,7 +33,7 @@ AC3 原文：样例数据脚本执行后工位数不少于 200（测试断言）
 实际输出原文：
 tests/test_ac3_seed.py::test_seed_gives_at_least_200_workstations PASSED [ 54%]
 tests/test_ac3_seed.py::test_seed_idempotent_guard PASSED                [ 63%]
-============================= 11 passed in 18.07s =============================
+============================= 11 passed in 19.90s =============================
 [PASS] [AC3] V06 样例数据脚本执行成功 seed.py rc=0
 [PASS] [AC3] V07 工位数不少于 200（工单硬指标） sales_workstations 实测=210（阈值 >=200）
 [PASS] [AC3] V08 空间单元恰 30 个、楼层组合恰 2 个（工单点名 2 楼层 30 单元） 单元=30（须 30）楼层组合=2（须 2）
@@ -47,7 +47,7 @@ tests/test_ac4_migration.py::test_roundtrip_upgrade_downgrade_upgrade PASSED [ 7
 tests/test_ac4_migration.py::test_alembic_version_at_head PASSED         [ 81%]
 tests/test_ac4_migration.py::test_alembic_check_no_drift PASSED          [ 90%]
 tests/test_ac4_migration.py::test_exclude_constraint_exists PASSED       [100%]
-============================= 11 passed in 18.07s =============================
+============================= 11 passed in 19.90s =============================
 [PASS] [AC4] V10 downgrade 到 base 成功且 5 张业务表全被删除 downgrade rc=0 残留 sales_* 表=0（须 0）
 [PASS] [AC4] V11 再 upgrade head 成功，5 张表重建、版本号回到 head upgrade rc=0 表数=5 alembic_version=0001_space_units
 [PASS] [AC4] V12 alembic check 无漂移（模型与迁移一致） check rc=0 输出=INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
@@ -69,26 +69,26 @@ MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
 
 ## 自检读数
 
-Windows：SUMMARY 12/12 PASS / 11 passed in 18.07s / MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
-Ubuntu 24.04：11 passed in 11.37s，alembic check 输出 No new upgrade operations detected，SEED units=30 workstations=210 floors=2（见 report/ubuntu_verify.log）。
+Windows：SUMMARY 12/12 PASS / 11 passed in 19.90s / MUTATION SUMMARY: CAUGHT 7 / MISSED 0 / INVALID 0（共 7）
+Ubuntu 24.04：11 passed in 11.47s，alembic check 输出 No new upgrade operations detected，SEED units=30 workstations=210 floors=2（见 report/ubuntu_verify.log）。
 
 ## 双平台复核
 
 | 项 | Windows（PostgreSQL 16.2 / Python 3.11） | Ubuntu 24.04（PostgreSQL 16.15 / Python 3.12.3） |
 | --- | --- | --- |
-| `sha256sum -c SHA256SUMS` | 22/22 OK（全新解压目录） | 22/22 OK（全新 `git clone`） |
+| `sha256sum -c SHA256SUMS` | 24/24 OK（全新解压目录） | 24/24 OK（全新 `git clone`） |
 | `tools/verify.py` | SUMMARY 12/12 PASS | SUMMARY 12/12 PASS |
-| `pytest` | 11 passed in 19.90s | 11 passed in 12.21s |
+| `pytest` | 11 passed in 19.90s | 11 passed in 11.47s |
 | `tools/mutate.py` | CAUGHT 7 / MISSED 0 / INVALID 0 | CAUGHT 7 / MISSED 0 / INVALID 0 |
-| `tools/pii_scan.py` | scanned=20 skipped=5 hits=0 | scanned=20 skipped=7 hits=0 |
+| `tools/pii_scan.py` | scanned=21 skipped=5 hits=0 | scanned=21 skipped=5 hits=0 |
 
 两侧日志：`report/verify_win.log`、`report/pytest_win.log`、`report/mutate_win.log`、`report/pii_win.log`、`report/ubuntu_verify.log`。
 
-`scanned` 在两侧是同一个数（20）、`skipped` 不同（5 vs 7），原因是跳过的是缓存目录与本地 PG 数据目录，两侧文件数不同属正常；
+`scanned` 与 `skipped` 两侧相同（21 / 5），因为扫描只看被校验的文本文件，与运行缓存无关；
 判据是 `hits=0`，`scanned` 不作契约。
 
-Ubuntu 日志由 commit `36f4210` 的全新 clone 产出。它之后的提交只新增本日志文件，交付代码未变，
-可用 `git diff 36f4210..HEAD --stat` 核对只有 `report/ubuntu_verify.log` 一个文件。
+Ubuntu 日志由 commit `51e115f` 的全新 clone 产出。它之后的提交只更新本日志与文档，被校验的代码未变，
+可用 `git diff 51e115f..HEAD --stat` 核对。
 
 ### Ubuntu 侧暴露并已修复的一处真实缺陷
 
