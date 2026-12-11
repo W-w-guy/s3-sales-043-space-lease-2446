@@ -19,6 +19,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)          # tools/ 的上一级才是交付根
 PGDATA = os.path.join(ROOT, "_pgdata2446")
+SOCKDIR = os.path.join(ROOT, "_pgsock")   # 仅 Unix：Debian/Ubuntu 默认 socket 目录在 /var/run/postgresql，普通用户不可写
 PORT = 55495
 SUFFIX = ".exe" if os.name == "nt" else ""
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
@@ -76,9 +77,15 @@ def start():
         print("PG already listening on %d" % PORT)
         return None
     log = open(os.path.join(ROOT, "_pg.log"), "ab")
-    p = subprocess.Popen([os.path.join(bin_dir, "postgres" + SUFFIX), "-D", PGDATA,
-                          "-h", "127.0.0.1", "-p", str(PORT)],
-                         stdout=log, stderr=log, creationflags=NO_WINDOW)
+    cmd = [os.path.join(bin_dir, "postgres" + SUFFIX), "-D", PGDATA,
+           "-h", "127.0.0.1", "-p", str(PORT)]
+    if os.name != "nt":
+        # Debian/Ubuntu 的 PostgreSQL 编译时把默认 unix_socket_directories 设为
+        # /var/run/postgresql，普通用户写不进去，启动会在建锁文件那一步 FATAL。
+        # 显式指定一个自己可写的目录；Windows 没有 unix socket，不能传这个参数。
+        os.makedirs(SOCKDIR, exist_ok=True)
+        cmd += ["-k", SOCKDIR]
+    p = subprocess.Popen(cmd, stdout=log, stderr=log, creationflags=NO_WINDOW)
     for _ in range(60):
         if port_open():
             print("PG started pid=%d port=%d bin=%s" % (p.pid, PORT, bin_dir))

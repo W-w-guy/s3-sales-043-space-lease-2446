@@ -13,4 +13,4 @@ tests/test_ac4_migration.py::test_alembic_version_at_head PASSED         [ 81%]
 tests/test_ac4_migration.py::test_alembic_check_no_drift PASSED          [ 90%]
 tests/test_ac4_migration.py::test_exclude_constraint_exists PASSED       [100%]
 
-============================= 11 passed in 20.95s =============================
+============================= 11 passed in 19.90s =============================

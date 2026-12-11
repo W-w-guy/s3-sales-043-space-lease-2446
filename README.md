@@ -28,6 +28,8 @@ report/                Windows 与 Ubuntu 两侧的运行日志（不进 SHA256S
 `tools/pgdev.py` 只是给没有现成实例的机器准备的，它按这个顺序找 `initdb`：
 环境变量 `PG_BIN` → PATH → 常见安装位置（Windows 的 `pgserver` 内嵌包 / Linux 的 `/usr/lib/postgresql/*/bin`）。
 找不到会直接打印三种解法，不会静默失败。
+在 Debian/Ubuntu 上它会给 `postgres` 传 `-k <仓库内 _pgsock>`：这些发行版把默认 unix socket 目录设在
+`/var/run/postgresql`，普通用户写不进去，不指定就会在建锁文件时 FATAL。
 
 ```bash
 python tools/pgdev.py start
